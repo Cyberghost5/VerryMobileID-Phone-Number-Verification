@@ -121,10 +121,10 @@
 
   function loadSettings() {
     const defaults = {
-      mode: 'demo',
+      mode: 'sandbox',
       tier: 'advanced',
-      appId: '',
-      secretKey: '',
+      appId: dom.dojahAppId.value.trim(),
+      secretKey: dom.dojahSecretKey.value.trim(),
       remember: true,
     };
 
