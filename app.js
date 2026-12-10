@@ -2,13 +2,14 @@
   'use strict';
 
   const STORAGE_KEY = 'verrymobileid_dojah_settings_v1';
+  const VERRY_ENDPOINT = 'https://api.verrymobileid.africa/v1/verify-number';
 
   const DOJAH_BASE_URLS = {
     sandbox: 'https://sandbox.dojah.io',
     production: 'https://api.dojah.io',
   };
 
-  // Curated realistic sample records for Demo Mode
+  // Curated realistic sample records for Demo Mode (no hardcoded API keys anywhere)
   const DEMO_DIRECTORY = {
     '09011111111': {
       first_name: 'CHUKWUMA',
@@ -19,8 +20,6 @@
       date_of_birth: '1991-08-14',
       phone_number: '09011111111',
       msisdn: '2349011111111',
-      customer: '9b2ac137-5360-4050-b412-4fa6728a31fb',
-      avatarColors: ['#059669', '#065f46'],
     },
     '08034567890': {
       first_name: 'AMINA',
@@ -31,28 +30,34 @@
       date_of_birth: '1994-03-22',
       phone_number: '08034567890',
       msisdn: '2348034567890',
-      customer: '4f81d902-1a4c-49d0-91e7-22bc901e74aa',
-      avatarColors: ['#0284c7', '#075985'],
     },
-    '08129876543': {
+    '08052345678': {
       first_name: 'BABATUNDE',
       middle_name: 'ADEWALE',
       last_name: 'OGUNLEYE',
       gender: 'Male',
       nationality: 'NGA',
       date_of_birth: '1988-11-05',
-      phone_number: '08129876543',
-      msisdn: '2348129876543',
-      customer: 'c73e14b9-68aa-4e11-8d2f-8910a5e3c201',
-      avatarColors: ['#7c3aed', '#4c1d95'],
+      phone_number: '08052345678',
+      msisdn: '2348052345678',
+    },
+    '08098765432': {
+      first_name: 'CHIOMA',
+      middle_name: 'NGOZI',
+      last_name: 'NWOSU',
+      gender: 'Female',
+      nationality: 'NGA',
+      date_of_birth: '1993-06-19',
+      phone_number: '08098765432',
+      msisdn: '2348098765432',
     },
   };
 
-  // Nigerian mobile prefix map (estimated; numbers may be ported via MNP)
+  // Nigerian telecom prefix table (covers 070, 080, 081, 090, 091 ranges)
   const CARRIER_PREFIXES = {
     MTN: [
       '0803', '0806', '0703', '0706', '0813', '0816', '0810', '0814',
-      '0903', '0906', '0913', '0916', '0702', '0704',
+      '0903', '0906', '0913', '0916', '0702', '0704', '0707',
     ],
     Airtel: [
       '0802', '0808', '0708', '0812', '0701', '0902', '0901', '0904',
@@ -62,15 +67,14 @@
     '9mobile': ['0809', '0818', '0817', '0909', '0908'],
   };
 
-  // DOM References
   const dom = {
-    dropdown: document.getElementById('apiDropdown'),
-    dropdownTrigger: document.getElementById('apiDropdownTrigger'),
-    dropdownPanel: document.getElementById('apiDropdownPanel'),
-    closeDropdownBtn: document.getElementById('closeDropdownBtn'),
+    // Navbar & Settings Modal
     modeBadge: document.getElementById('modeBadge'),
     modeBadgeText: document.getElementById('modeBadgeText'),
-
+    openSettingsBtn: document.getElementById('openSettingsBtn'),
+    inspectorSettingsLink: document.getElementById('inspectorSettingsLink'),
+    modal: document.getElementById('apiSettingsModal'),
+    closeModalBtn: document.getElementById('closeModalBtn'),
     settingsForm: document.getElementById('apiSettingsForm'),
     apiMode: document.getElementById('apiMode'),
     lookupTier: document.getElementById('lookupTier'),
@@ -83,48 +87,92 @@
     clearKeysBtn: document.getElementById('clearKeysBtn'),
     settingsSavedMsg: document.getElementById('settingsSavedMsg'),
 
-    lookupForm: document.getElementById('lookupForm'),
+    // Smartphone Bank Simulator
+    phoneClock: document.getElementById('phoneClock'),
+    walletBalanceDisplay: document.getElementById('walletBalanceDisplay'),
+    checkoutView: document.getElementById('checkoutView'),
+    receiptView: document.getElementById('receiptView'),
+
+    tabAirtime: document.getElementById('tabAirtime'),
+    tabData: document.getElementById('tabData'),
+    simulatorForm: document.getElementById('simulatorForm'),
     phoneInput: document.getElementById('phoneInput'),
     clearInputBtn: document.getElementById('clearInputBtn'),
-    lookupBtn: document.getElementById('lookupBtn'),
-    lookupBtnLabel: document.querySelector('#lookupBtn .btn-label'),
-    lookupBtnSpinner: document.querySelector('#lookupBtn .btn-spinner'),
-    samplePills: document.querySelectorAll('.sample-pill'),
+    networkPill: document.getElementById('networkPill'),
+    networkPillText: document.getElementById('networkPillText'),
+    testChips: document.querySelectorAll('.test-chip'),
 
-    alertBox: document.getElementById('alertBox'),
-    alertTitle: document.getElementById('alertTitle'),
-    alertMessage: document.getElementById('alertMessage'),
-    alertActions: document.getElementById('alertActions'),
+    enquiryIdle: document.getElementById('enquiryIdle'),
+    verifyRecipientBtn: document.getElementById('verifyRecipientBtn'),
+    enquiryLoading: document.getElementById('enquiryLoading'),
+    verifiedCard: document.getElementById('verifiedCard'),
+    verifiedPhoto: document.getElementById('verifiedPhoto'),
+    verifiedInitials: document.getElementById('verifiedInitials'),
+    verifiedFullName: document.getElementById('verifiedFullName'),
+    verifiedMeta: document.getElementById('verifiedMeta'),
+    reverifyBtn: document.getElementById('reverifyBtn'),
+    enquiryError: document.getElementById('enquiryError'),
+    enquiryErrorTitle: document.getElementById('enquiryErrorTitle'),
+    enquiryErrorMsg: document.getElementById('enquiryErrorMsg'),
+    enquiryErrorActions: document.getElementById('enquiryErrorActions'),
 
-    loadingCard: document.getElementById('loadingCard'),
-    resultCard: document.getElementById('resultCard'),
-    profilePhoto: document.getElementById('profilePhoto'),
-    profileInitials: document.getElementById('profileInitials'),
-    resultSourceBadge: document.getElementById('resultSourceBadge'),
-    fullNameDisplay: document.getElementById('fullNameDisplay'),
-    phoneSummaryDisplay: document.getElementById('phoneSummaryDisplay'),
-    detailsGrid: document.getElementById('detailsGrid'),
-    lookupTimestamp: document.getElementById('lookupTimestamp'),
-    copyDetailsBtn: document.getElementById('copyDetailsBtn'),
-    copyBtnText: document.getElementById('copyBtnText'),
-    toggleJsonBtn: document.getElementById('toggleJsonBtn'),
-    rawJsonDrawer: document.getElementById('rawJsonDrawer'),
-    rawJsonCode: document.getElementById('rawJsonCode'),
+    amountSelectorLabel: document.getElementById('amountSelectorLabel'),
+    selectedSummaryTag: document.getElementById('selectedSummaryTag'),
+    airtimeOptions: document.getElementById('airtimeOptions'),
+    dataOptions: document.getElementById('dataOptions'),
+    confirmPayBtn: document.getElementById('confirmPayBtn'),
+    confirmPayLabel: document.getElementById('confirmPayLabel'),
+
+    // Simulated Receipt View
+    receiptSubtitle: document.getElementById('receiptSubtitle'),
+    receiptAmount: document.getElementById('receiptAmount'),
+    receiptName: document.getElementById('receiptName'),
+    receiptPhone: document.getElementById('receiptPhone'),
+    receiptNetwork: document.getElementById('receiptNetwork'),
+    receiptProduct: document.getElementById('receiptProduct'),
+    receiptRef: document.getElementById('receiptRef'),
+    receiptTime: document.getElementById('receiptTime'),
+    newTransactionBtn: document.getElementById('newTransactionBtn'),
+
+    // Right Column: B2B API Live Inspector
+    inspectorHttpBadge: document.getElementById('inspectorHttpBadge'),
+    inspectorLatency: document.getElementById('inspectorLatency'),
+    tabLiveResponse: document.getElementById('tabLiveResponse'),
+    tabSampleRequest: document.getElementById('tabSampleRequest'),
+    panelLiveResponse: document.getElementById('panelLiveResponse'),
+    panelSampleRequest: document.getElementById('panelSampleRequest'),
+    liveResponseCode: document.getElementById('liveResponseCode'),
+    sampleRequestCode: document.getElementById('sampleRequestCode'),
+    copyInspectorBtn: document.getElementById('copyInspectorBtn'),
+    copyInspectorText: document.getElementById('copyInspectorText'),
+    inspectorProviderMeta: document.getElementById('inspectorProviderMeta'),
   };
 
-  // App State
+  // Application State
   let settings = loadSettings();
-  let lastResult = null;
+  let walletBalance = 248500;
+  let txnType = 'airtime'; // 'airtime' | 'data'
+  let selectedAirtime = { amount: 1000, label: '₦1,000 Airtime' };
+  let selectedData = { amount: 2000, bundle: '3GB', label: '3GB Monthly Plan' };
+
+  let verifiedRecipient = null; // { fullName, initials, photoSrc, phoneInfo, entity, normalizedResponse }
+  let lastVerifiedKey = '';
+  let activeInspectorPanel = 'response'; // 'response' | 'request'
+  let currentRawJson = '';
+  let currentRawCurl = '';
+
+  let autoLookupTimer = null;
+  let requestSeq = 0;
   let savedMsgTimer = null;
 
-  /* ---------------- Settings & Dropdown ---------------- */
+  /* ---------------- Settings & LocalStorage (Zero Hardcoded Keys) ---------------- */
 
   function loadSettings() {
     const defaults = {
-      mode: 'sandbox',
+      mode: 'demo',
       tier: 'advanced',
-      appId: dom.dojahAppId.value.trim(),
-      secretKey: dom.dojahSecretKey.value.trim(),
+      appId: '',
+      secretKey: '',
       remember: true,
     };
 
@@ -162,7 +210,7 @@
         );
       }
     } catch {
-      // Ignore storage quota / private mode errors
+      // Ignore private browsing / storage quota errors
     }
     syncSettingsUI();
   }
@@ -174,18 +222,17 @@
     dom.dojahSecretKey.value = settings.secretKey;
     dom.rememberKeys.checked = settings.remember;
 
-    updateModeUI(settings.mode);
+    updateModalModeFields(settings.mode);
+    updateNavbarModeBadge(settings.mode);
+    updateInspectorMeta();
   }
 
-  function updateDropdownModeFields(mode) {
-    const isDemo = mode === 'demo';
-    dom.credentialsGroup.classList.toggle('is-muted', isDemo);
+  function updateModalModeFields(mode) {
+    dom.credentialsGroup.classList.toggle('is-muted', mode === 'demo');
     dom.sandboxTip.hidden = mode !== 'sandbox';
   }
 
-  function updateModeUI(mode) {
-    updateDropdownModeFields(mode);
-
+  function updateNavbarModeBadge(mode) {
     dom.modeBadge.className = `status-pill status-pill--${mode}`;
     const labels = {
       demo: 'Demo Mode',
@@ -195,26 +242,29 @@
     dom.modeBadgeText.textContent = labels[mode] || 'Demo Mode';
   }
 
-  function openDropdown() {
-    syncSettingsUI();
-    dom.dropdown.classList.add('is-open');
-    dom.dropdownPanel.hidden = false;
-    dom.dropdownTrigger.setAttribute('aria-expanded', 'true');
+  function updateInspectorMeta() {
+    const modeLabel =
+      settings.mode === 'demo'
+        ? 'Demo Mode'
+        : settings.mode === 'sandbox'
+        ? 'Dojah Sandbox'
+        : 'Dojah Live Production';
+    const tierLabel = settings.tier === 'basic' ? 'Basic Tier' : 'Advanced Tier';
+    dom.inspectorProviderMeta.textContent = `Source: ${modeLabel} · ${tierLabel}`;
   }
 
-  function closeDropdown() {
-    dom.dropdown.classList.remove('is-open');
-    dom.dropdownPanel.hidden = true;
-    dom.dropdownTrigger.setAttribute('aria-expanded', 'false');
+  function openSettingsModal() {
     syncSettingsUI();
+    dom.modal.hidden = false;
+    document.body.classList.add('modal-open');
+    dom.apiMode.focus();
   }
 
-  function toggleDropdown() {
-    if (dom.dropdownPanel.hidden) {
-      openDropdown();
-    } else {
-      closeDropdown();
-    }
+  function closeSettingsModal() {
+    dom.modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    dom.settingsSavedMsg.hidden = true;
+    syncSettingsUI();
   }
 
   function showSettingsFeedback(message) {
@@ -226,7 +276,26 @@
     }, 2600);
   }
 
-  /* ---------------- Phone Normalization ---------------- */
+  /* ---------------- Phone Normalization & Live Carrier Detection ---------------- */
+
+  function extractPartialLocalDigits(rawInput) {
+    const digits = String(rawInput || '').replace(/\D/g, '');
+    if (!digits) return '';
+    if (digits.startsWith('2340')) return digits.slice(3);
+    if (digits.startsWith('234')) return '0' + digits.slice(3);
+    if (/^[789]/.test(digits)) return '0' + digits;
+    return digits;
+  }
+
+  function detectCarrierFromPrefix(localDigits) {
+    if (!localDigits || localDigits.length < 4) return null;
+    const prefix = localDigits.slice(0, 4);
+    for (const [carrier, prefixes] of Object.entries(CARRIER_PREFIXES)) {
+      if (prefixes.includes(prefix)) return carrier;
+    }
+    if (/^0[789][01]\d/.test(prefix)) return 'Nigerian GSM';
+    return null;
+  }
 
   function normalizeNigerianPhone(rawInput) {
     const digits = String(rawInput || '').replace(/\D/g, '');
@@ -244,63 +313,52 @@
 
     const isValid = /^0[789][01]\d{8}$/.test(local);
     if (!isValid) {
-      return { valid: false, local: '', msisdn: '', formatted: '' };
+      return { valid: false, local: '', msisdn: '', formatted: '', carrier: '' };
     }
 
     const msisdn = '234' + local.slice(1);
     const formatted = `+234 ${local.slice(1, 4)} ${local.slice(4, 7)} ${local.slice(7)}`;
-    const carrier = detectCarrier(local);
+    const carrier = detectCarrierFromPrefix(local) || 'Nigerian GSM';
 
     return { valid: true, local, msisdn, formatted, carrier };
   }
 
-  function detectCarrier(localPhone) {
-    const prefix = localPhone.slice(0, 4);
-    for (const [carrier, prefixes] of Object.entries(CARRIER_PREFIXES)) {
-      if (prefixes.includes(prefix)) return carrier;
+  function updateNetworkPill(rawInput) {
+    const partialLocal = extractPartialLocalDigits(rawInput);
+    const carrier = detectCarrierFromPrefix(partialLocal);
+
+    if (!carrier) {
+      dom.networkPill.hidden = true;
+      return null;
     }
-    return 'Nigerian GSM';
+
+    const slugMap = {
+      MTN: 'mtn',
+      Airtel: 'airtel',
+      Glo: 'glo',
+      '9mobile': '9mobile',
+    };
+    const slug = slugMap[carrier] || 'other';
+    dom.networkPill.className = `network-pill network-pill--${slug}`;
+    dom.networkPillText.textContent = carrier;
+    dom.networkPill.hidden = false;
+    return carrier;
   }
 
-  /* ---------------- Demo Data Generator ---------------- */
-
-  function createDemoSvgPhoto(initials, [startColor, endColor]) {
-    const svg = `
-      <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
-        <defs>
-          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="${startColor}" />
-            <stop offset="100%" stop-color="${endColor}" />
-          </linearGradient>
-        </defs>
-        <rect width="160" height="160" fill="url(#g)" />
-        <circle cx="80" cy="60" r="28" fill="rgba(255,255,255,0.2)" />
-        <path d="M32 146c6-28 24-44 48-44s42 16 48 44" fill="rgba(255,255,255,0.2)" />
-        <text x="80" y="92" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="42" fill="#ffffff">${initials}</text>
-      </svg>
-    `.trim();
-    return `data:image/svg+xml;base64,${btoa(svg)}`;
-  }
+  /* ---------------- Demo Mode Data Generator ---------------- */
 
   function buildDemoResponse(phoneInfo, tier) {
     let record = DEMO_DIRECTORY[phoneInfo.local];
 
     if (!record) {
-      // Deterministic realistic fallback so any valid Nigerian number works in Demo Mode
       const firstNames = ['OLUWASEUN', 'CHIOMA', 'YUSUF', 'NGOZI', 'TOLA', 'SADIYA', 'IFEANYI', 'FOLASHADE'];
       const middleNames = ['ADEBAYO', 'CHINWE', 'BELLO', 'OKECHUKWU', 'FUNMILAYO', 'DANJUMA'];
       const lastNames = ['ADEYEMI', 'NWOSU', 'ABDULLAHI', 'BALA', 'EZE', 'AKINOLA', 'MUSA', 'OKONKWO'];
       const genders = ['Male', 'Female', 'Male', 'Female', 'Female', 'Female', 'Male', 'Female'];
-      const palettes = [
-        ['#059669', '#065f46'],
-        ['#0284c7', '#075985'],
-        ['#0d9488', '#115e59'],
-        ['#4f46e5', '#312e81'],
-      ];
 
       const seed = parseInt(phoneInfo.local.slice(-4), 10) || 1234;
       const idx = seed % firstNames.length;
-      const year = 1982 + (seed % 20);
+      const year = 1984 + (seed % 18);
       const month = String((seed % 12) + 1).padStart(2, '0');
       const day = String((seed % 27) + 1).padStart(2, '0');
 
@@ -313,12 +371,8 @@
         date_of_birth: `${year}-${month}-${day}`,
         phone_number: phoneInfo.local,
         msisdn: phoneInfo.msisdn,
-        customer: `demo-${phoneInfo.local.slice(1, 5)}-${phoneInfo.local.slice(5)}-4a1f-9c20`,
-        avatarColors: palettes[seed % palettes.length],
       };
     }
-
-    const initials = `${record.first_name[0] || ''}${record.last_name[0] || ''}`.toUpperCase();
 
     if (tier === 'basic') {
       return {
@@ -344,23 +398,24 @@
         date_of_birth: record.date_of_birth,
         phone_number: record.phone_number,
         msisdn: record.msisdn,
-        customer: record.customer,
-        photo: createDemoSvgPhoto(initials, record.avatarColors),
       },
     };
   }
 
-  /* ---------------- Dojah API Client ---------------- */
+  /* ---------------- Dojah API Integration (Preserved) ---------------- */
 
   async function queryDojah(phoneInfo) {
     if (settings.mode === 'demo') {
-      await new Promise((resolve) => setTimeout(resolve, 650));
+      await new Promise((resolve) => setTimeout(resolve, 480));
       return buildDemoResponse(phoneInfo, settings.tier);
     }
 
     if (!settings.appId.trim() || !settings.secretKey.trim()) {
-      const err = new Error('Please enter your Dojah App ID and Secret Key in API Settings before running a live or sandbox lookup.');
+      const err = new Error(
+        'Enter your Dojah App ID and Secret Key in API Settings to run a Sandbox or Live lookup.'
+      );
       err.code = 'MISSING_CREDENTIALS';
+      err.httpStatus = 401;
       throw err;
     }
 
@@ -384,9 +439,10 @@
       });
     } catch {
       const err = new Error(
-        `Could not reach ${baseUrl} directly from the browser. This is usually caused by Dojah's CORS policy blocking direct browser requests (or a network disconnection). You can switch to Demo Mode to preview the UI, or route requests through a backend proxy for production.`
+        `Could not reach ${baseUrl} directly from the browser (CORS or network error). Switch to Demo Mode to present without a proxy, or verify your connection.`
       );
       err.code = 'NETWORK_OR_CORS';
+      err.httpStatus = 502;
       throw err;
     }
 
@@ -400,16 +456,17 @@
     if (!response.ok) {
       const apiMsg = payload?.error || payload?.message || '';
       const friendlyByStatus = {
-        400: 'Invalid request or phone number format rejected by Dojah.',
-        401: 'Authentication failed. Check your Dojah App ID and Secret Key in API Settings (ensure you did not add "Bearer").',
-        402: 'Insufficient Dojah wallet balance. Top up your Dojah wallet to run this lookup.',
-        404: 'No identity record was found for this phone number.',
-        424: 'Upstream telecom/identity database is temporarily unavailable. Please try again shortly.',
-        429: 'Too many requests. Please wait a moment before trying again.',
+        400: 'Invalid phone number format rejected by Dojah.',
+        401: 'Authentication failed. Check your Dojah App ID and Secret Key in API Settings (do not include "Bearer").',
+        402: 'Insufficient Dojah wallet balance. Top up your wallet to run this lookup.',
+        404: 'No registered subscriber record found for this phone number.',
+        424: 'Upstream telecom/identity database is temporarily unavailable. Please retry shortly.',
+        429: 'Rate limit exceeded. Wait a moment before retrying.',
       };
 
-      const err = new Error(friendlyByStatus[response.status] || apiMsg || `Dojah returned HTTP ${response.status}.`);
+      const err = new Error(friendlyByStatus[response.status] || apiMsg || `Upstream API returned HTTP ${response.status}.`);
       err.code = `HTTP_${response.status}`;
+      err.httpStatus = response.status;
       err.details = apiMsg;
       throw err;
     }
@@ -417,45 +474,26 @@
     return payload;
   }
 
-  /* ---------------- Rendering Helpers ---------------- */
+  /* ---------------- Formatting Helpers ---------------- */
 
-  function setLoading(isLoading) {
-    dom.lookupBtn.disabled = isLoading;
-    dom.lookupBtnLabel.textContent = isLoading ? 'Looking up...' : 'Lookup Details';
-    dom.lookupBtnSpinner.hidden = !isLoading;
-
-    dom.loadingCard.hidden = !isLoading;
-    if (isLoading) {
-      dom.resultCard.hidden = true;
-      hideAlert();
-    }
+  function formatTitleCase(str) {
+    if (!str) return '';
+    return String(str)
+      .trim()
+      .toLowerCase()
+      .replace(/\b\w/g, (ch) => ch.toUpperCase());
   }
 
-  function showAlert(title, message, options = {}) {
-    dom.alertTitle.textContent = title;
-    dom.alertMessage.textContent = message;
-    dom.alertBox.className = options.warning ? 'alert alert--warning' : 'alert';
-
-    dom.alertActions.innerHTML = '';
-    if (Array.isArray(options.actions) && options.actions.length > 0) {
-      options.actions.forEach((act) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = act.primary ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
-        btn.textContent = act.label;
-        btn.addEventListener('click', act.onClick);
-        dom.alertActions.appendChild(btn);
-      });
-      dom.alertActions.hidden = false;
-    } else {
-      dom.alertActions.hidden = true;
-    }
-
-    dom.alertBox.hidden = false;
+  function formatGender(val) {
+    if (!val) return null;
+    const upper = String(val).trim().toUpperCase();
+    if (upper === 'M' || upper === 'MALE') return 'Male';
+    if (upper === 'F' || upper === 'FEMALE') return 'Female';
+    return String(val);
   }
 
-  function hideAlert() {
-    dom.alertBox.hidden = true;
+  function formatNaira(amount) {
+    return `₦${Number(amount).toLocaleString('en-NG')}`;
   }
 
   function formatImageSrc(rawPhoto) {
@@ -470,293 +508,483 @@
     return `data:image/jpeg;base64,${trimmed}`;
   }
 
-  function formatGender(val) {
-    if (!val) return '—';
-    const upper = String(val).trim().toUpperCase();
-    if (upper === 'M' || upper === 'MALE') return 'Male';
-    if (upper === 'F' || upper === 'FEMALE') return 'Female';
-    return String(val);
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
   }
 
-  function formatDateAndAge(dobStr) {
-    if (!dobStr) return { formatted: '—', ageText: '' };
-    const date = new Date(dobStr);
-    if (Number.isNaN(date.getTime())) {
-      return { formatted: String(dobStr), ageText: '' };
+  function highlightJson(obj) {
+    const raw = JSON.stringify(obj, null, 2);
+    const escaped = escapeHtml(raw);
+    const highlighted = escaped.replace(
+      /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+      (match) => {
+        if (/^"/.test(match)) {
+          if (/:$/.test(match)) {
+            return `<span class="tok-key">${match}</span>`;
+          }
+          return `<span class="tok-str">${match}</span>`;
+        }
+        if (/true|false|null/.test(match)) {
+          return `<span class="tok-bool">${match}</span>`;
+        }
+        return `<span class="tok-num">${match}</span>`;
+      }
+    );
+    return { raw, highlighted };
+  }
+
+  function buildSampleCurl(phoneStr, carrierHint) {
+    const cleanPhone = phoneStr || '09011111111';
+    const bodyObj = {
+      phone_number: cleanPhone,
+      country_code: 'NG',
+      network_hint: carrierHint || 'Airtel',
+      channel: txnType === 'data' ? 'mobile_data_purchase' : 'mobile_airtime_purchase',
+    };
+    const jsonBody = JSON.stringify(bodyObj, null, 2);
+
+    const raw = [
+      `curl --request POST "${VERRY_ENDPOINT}" \\`,
+      `  --header "Content-Type: application/json" \\`,
+      `  --header "Accept: application/json" \\`,
+      `  --header "x-api-key: vry_live_••••••••••••••••••••••••" \\`,
+      `  --data '${jsonBody}'`,
+    ].join('\n');
+
+    const highlighted = [
+      `<span class="tok-cmd">curl</span> <span class="tok-flag">--request</span> POST <span class="tok-str">"${VERRY_ENDPOINT}"</span> \\`,
+      `  <span class="tok-flag">--header</span> <span class="tok-str">"Content-Type: application/json"</span> \\`,
+      `  <span class="tok-flag">--header</span> <span class="tok-str">"Accept: application/json"</span> \\`,
+      `  <span class="tok-flag">--header</span> <span class="tok-str">"x-api-key: vry_live_••••••••••••••••••••••••"</span> \\`,
+      `  <span class="tok-flag">--data</span> '${highlightJson(bodyObj).highlighted}'`,
+    ].join('\n');
+
+    return { raw, highlighted };
+  }
+
+  /* ---------------- B2B API Live Inspector Rendering ---------------- */
+
+  function refreshSampleRequestCode() {
+    const normalized = normalizeNigerianPhone(dom.phoneInput.value);
+    const partial = extractPartialLocalDigits(dom.phoneInput.value);
+    const displayPhone = normalized.valid ? normalized.local : partial || '09011111111';
+    const carrier = normalized.valid
+      ? normalized.carrier
+      : detectCarrierFromPrefix(partial) || 'Airtel';
+
+    const curl = buildSampleCurl(displayPhone, carrier);
+    currentRawCurl = curl.raw;
+    dom.sampleRequestCode.innerHTML = curl.highlighted;
+  }
+
+  function renderInspectorIdle() {
+    const samplePayload = {
+      status: 'ready',
+      message: 'Enter a Nigerian phone number in the simulator to view live Name Enquiry JSON.',
+      endpoint: VERRY_ENDPOINT,
+      sample_response: {
+        verified: true,
+        data: {
+          full_name: 'Chukwuma Emmanuel Okafor',
+          phone_number: '09011111111',
+          msisdn: '2349011111111',
+          network: 'Airtel',
+          verified_by: 'VERRY Mobile ID Limited',
+        },
+      },
+    };
+    const { raw, highlighted } = highlightJson(samplePayload);
+    currentRawJson = raw;
+    dom.liveResponseCode.innerHTML = highlighted;
+    dom.inspectorHttpBadge.className = 'http-badge http-badge--idle';
+    dom.inspectorHttpBadge.textContent = 'READY';
+    dom.inspectorLatency.hidden = true;
+    refreshSampleRequestCode();
+  }
+
+  function renderInspectorLoading(phoneInfo) {
+    dom.inspectorHttpBadge.className = 'http-badge http-badge--loading';
+    dom.inspectorHttpBadge.textContent = 'VERIFYING...';
+    dom.inspectorLatency.hidden = true;
+
+    const pendingPayload = {
+      status: 'pending',
+      request: {
+        phone_number: phoneInfo.local,
+        msisdn: phoneInfo.msisdn,
+        network_hint: phoneInfo.carrier,
+      },
+      message: 'Resolving registered subscriber identity...',
+    };
+    const { raw, highlighted } = highlightJson(pendingPayload);
+    currentRawJson = raw;
+    dom.liveResponseCode.innerHTML = highlighted;
+    refreshSampleRequestCode();
+  }
+
+  function renderInspectorSuccess(normalizedResponse, latencyMs) {
+    const { raw, highlighted } = highlightJson(normalizedResponse);
+    currentRawJson = raw;
+    dom.liveResponseCode.innerHTML = highlighted;
+    dom.inspectorHttpBadge.className = 'http-badge http-badge--ok';
+    dom.inspectorHttpBadge.textContent = '200 OK';
+    dom.inspectorLatency.textContent = `${latencyMs} ms`;
+    dom.inspectorLatency.hidden = false;
+    refreshSampleRequestCode();
+  }
+
+  function renderInspectorError(err, phoneInfo, latencyMs) {
+    const statusCode = err.httpStatus || 400;
+    const errorPayload = {
+      status: 'error',
+      verified: false,
+      error: {
+        code: err.code || 'LOOKUP_FAILED',
+        message: err.message,
+      },
+      request: {
+        phone_number: phoneInfo?.local || dom.phoneInput.value.trim(),
+      },
+      meta: {
+        environment: settings.mode,
+        timestamp: new Date().toISOString(),
+      },
+    };
+    const { raw, highlighted } = highlightJson(errorPayload);
+    currentRawJson = raw;
+    dom.liveResponseCode.innerHTML = highlighted;
+    dom.inspectorHttpBadge.className = 'http-badge http-badge--error';
+    dom.inspectorHttpBadge.textContent = `${statusCode} ERROR`;
+    if (typeof latencyMs === 'number') {
+      dom.inspectorLatency.textContent = `${latencyMs} ms`;
+      dom.inspectorLatency.hidden = false;
+    } else {
+      dom.inspectorLatency.hidden = true;
     }
+    refreshSampleRequestCode();
+  }
 
-    const formatted = date.toLocaleDateString('en-NG', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
+  /* ---------------- Simulator UI State Management ---------------- */
 
-    const today = new Date();
-    let age = today.getFullYear() - date.getFullYear();
-    const monthDiff = today.getMonth() - date.getMonth();
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < date.getDate())) {
-      age--;
+  function getActiveProduct() {
+    if (txnType === 'data') {
+      const net = verifiedRecipient?.phoneInfo?.carrier || detectCarrierFromPrefix(extractPartialLocalDigits(dom.phoneInput.value)) || 'Data';
+      return {
+        amount: selectedData.amount,
+        title: `${net} ${selectedData.bundle} Data Bundle`,
+        shortLabel: `${selectedData.bundle} (${formatNaira(selectedData.amount)})`,
+      };
     }
-
+    const net = verifiedRecipient?.phoneInfo?.carrier || detectCarrierFromPrefix(extractPartialLocalDigits(dom.phoneInput.value)) || 'Mobile';
     return {
-      formatted,
-      ageText: age > 0 && age < 130 ? `${age} years old` : '',
+      amount: selectedAirtime.amount,
+      title: `${net} Airtime Top-Up`,
+      shortLabel: formatNaira(selectedAirtime.amount),
     };
   }
 
-  function formatTitleCase(str) {
-    if (!str) return '';
-    return String(str)
-      .trim()
-      .toLowerCase()
-      .replace(/\b\w/g, (ch) => ch.toUpperCase());
-  }
+  function updatePayButtonState() {
+    const product = getActiveProduct();
+    dom.selectedSummaryTag.textContent = product.shortLabel;
 
-  function formatFieldLabel(key) {
-    return key
-      .replace(/_/g, ' ')
-      .replace(/\b\w/g, (ch) => ch.toUpperCase());
-  }
-
-  function renderResult(payload, phoneInfo) {
-    const entity = payload?.entity || payload?.data || payload || {};
-    lastResult = { payload, entity, phoneInfo };
-
-    const first = entity.first_name || entity.firstName || '';
-    const middle = entity.middle_name || entity.middleName || '';
-    const last = entity.last_name || entity.lastName || '';
-    const fullName = [first, middle, last].filter(Boolean).map(formatTitleCase).join(' ') || 'Unknown Customer';
-
-    const initials =
-      `${(first[0] || '').toUpperCase()}${(last[0] || middle[0] || '').toUpperCase()}` || 'ID';
-
-    // Photo or Initials
-    const photoSrc = formatImageSrc(entity.photo || entity.image);
-    if (photoSrc) {
-      dom.profilePhoto.src = photoSrc;
-      dom.profilePhoto.hidden = false;
-      dom.profileInitials.hidden = true;
-      dom.profilePhoto.onerror = () => {
-        dom.profilePhoto.hidden = true;
-        dom.profileInitials.textContent = initials;
-        dom.profileInitials.hidden = false;
-      };
+    if (verifiedRecipient) {
+      dom.confirmPayBtn.disabled = false;
+      dom.confirmPayLabel.textContent = `Confirm & Pay ${formatNaira(product.amount)}`;
     } else {
-      dom.profilePhoto.hidden = true;
-      dom.profilePhoto.removeAttribute('src');
-      dom.profileInitials.textContent = initials;
-      dom.profileInitials.hidden = false;
+      dom.confirmPayBtn.disabled = true;
+      dom.confirmPayLabel.textContent = 'Verify Recipient to Continue';
     }
-
-    // Header details
-    const modeLabel =
-      settings.mode === 'demo'
-        ? 'Demo'
-        : settings.mode === 'sandbox'
-        ? 'Dojah Sandbox'
-        : 'Dojah Live';
-    const tierLabel = settings.tier === 'basic' ? 'Basic' : 'Advanced';
-
-    dom.resultSourceBadge.textContent = `${modeLabel} · ${tierLabel}`;
-    dom.fullNameDisplay.textContent = fullName;
-    dom.phoneSummaryDisplay.textContent = `${phoneInfo.formatted}  ·  ${phoneInfo.carrier}`;
-
-    // Build structured detail fields
-    const dob = formatDateAndAge(entity.date_of_birth || entity.dob);
-    const items = [
-      { label: 'First Name', value: formatTitleCase(first) || '—' },
-      { label: 'Middle Name', value: formatTitleCase(middle) || '—' },
-      { label: 'Last Name', value: formatTitleCase(last) || '—' },
-      { label: 'Gender', value: formatGender(entity.gender) },
-      { label: 'Date of Birth', value: dob.formatted, sub: dob.ageText },
-      { label: 'Nationality', value: entity.nationality || 'Nigerian (NGA)' },
-      {
-        label: 'Local Number',
-        value: entity.phone_number || phoneInfo.local,
-        mono: true,
-      },
-      {
-        label: 'MSISDN',
-        value: entity.msisdn || phoneInfo.msisdn,
-        mono: true,
-      },
-      {
-        label: 'Network (Prefix)',
-        value: phoneInfo.carrier,
-        sub: 'Estimated from prefix',
-      },
-    ];
-
-    // Include any extra scalar fields Dojah may return (e.g. email, address, nin, etc.)
-    const handledKeys = new Set([
-      'first_name', 'firstName', 'middle_name', 'middleName', 'last_name', 'lastName',
-      'gender', 'date_of_birth', 'dob', 'nationality', 'phone_number', 'msisdn',
-      'customer', 'photo', 'image',
-    ]);
-
-    Object.entries(entity).forEach(([key, value]) => {
-      if (handledKeys.has(key) || value === null || value === undefined || value === '') return;
-      if (typeof value === 'object') return;
-      items.push({
-        label: formatFieldLabel(key),
-        value: String(value),
-      });
-    });
-
-    dom.detailsGrid.innerHTML = '';
-    items.forEach((item) => {
-      const cell = document.createElement('div');
-      cell.className = 'detail-item';
-
-      const labelEl = document.createElement('span');
-      labelEl.className = 'detail-label';
-      labelEl.textContent = item.label;
-
-      const valueEl = document.createElement('span');
-      valueEl.className = item.mono ? 'detail-value detail-value--mono' : 'detail-value';
-      valueEl.textContent = item.value;
-
-      cell.appendChild(labelEl);
-      cell.appendChild(valueEl);
-
-      if (item.sub) {
-        const subEl = document.createElement('span');
-        subEl.className = 'detail-sub';
-        subEl.textContent = item.sub;
-        cell.appendChild(subEl);
-      }
-
-      dom.detailsGrid.appendChild(cell);
-    });
-
-    // Timestamp & raw JSON (truncate massive base64 strings for readability)
-    dom.lookupTimestamp.textContent = `Looked up at ${new Date().toLocaleTimeString([], {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    })}`;
-
-    const sanitizedForPreview = JSON.parse(JSON.stringify(payload));
-    if (sanitizedForPreview?.entity?.photo && sanitizedForPreview.entity.photo.length > 120) {
-      sanitizedForPreview.entity.photo =
-        sanitizedForPreview.entity.photo.slice(0, 64) + '... [base64 image truncated]';
-    }
-    dom.rawJsonCode.textContent = JSON.stringify(sanitizedForPreview, null, 2);
-    dom.rawJsonDrawer.hidden = true;
-    dom.toggleJsonBtn.setAttribute('aria-expanded', 'false');
-    dom.toggleJsonBtn.textContent = 'View Raw JSON';
-
-    dom.resultCard.hidden = false;
   }
 
-  /* ---------------- Event Handlers ---------------- */
+  function showEnquiryState(state) {
+    dom.enquiryIdle.hidden = state !== 'idle';
+    dom.enquiryLoading.hidden = state !== 'loading';
+    dom.verifiedCard.hidden = state !== 'verified';
+    dom.enquiryError.hidden = state !== 'error';
+  }
 
-  async function handleLookup(event) {
-    if (event) event.preventDefault();
+  function clearVerifiedRecipient(resetInspector = false) {
+    verifiedRecipient = null;
+    lastVerifiedKey = '';
+    showEnquiryState('idle');
+    updatePayButtonState();
+    if (resetInspector) {
+      renderInspectorIdle();
+    }
+  }
 
+  function showEnquiryError(title, message, options = {}) {
+    dom.enquiryErrorTitle.textContent = title;
+    dom.enquiryErrorMsg.textContent = message;
+    dom.enquiryError.className = options.warning ? 'enquiry-error is-warning' : 'enquiry-error';
+
+    dom.enquiryErrorActions.innerHTML = '';
+    if (Array.isArray(options.actions) && options.actions.length > 0) {
+      options.actions.forEach((act) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = act.primary ? 'err-action-btn is-primary' : 'err-action-btn';
+        btn.textContent = act.label;
+        btn.addEventListener('click', act.onClick);
+        dom.enquiryErrorActions.appendChild(btn);
+      });
+      dom.enquiryErrorActions.hidden = false;
+    } else {
+      dom.enquiryErrorActions.hidden = true;
+    }
+
+    showEnquiryState('error');
+  }
+
+  function buildNormalizedB2BPayload(rawPayload, phoneInfo, latencyMs) {
+    const entity = rawPayload?.entity || rawPayload?.data || rawPayload || {};
+    const first = formatTitleCase(entity.first_name || entity.firstName || '');
+    const middle = formatTitleCase(entity.middle_name || entity.middleName || '');
+    const last = formatTitleCase(entity.last_name || entity.lastName || '');
+    const fullName = [first, middle, last].filter(Boolean).join(' ') || 'Verified Subscriber';
+    const initials = `${(first[0] || '').toUpperCase()}${(last[0] || middle[0] || '').toUpperCase()}` || 'VM';
+    const photoSrc = formatImageSrc(entity.photo || entity.image);
+
+    const dataObj = {
+      full_name: fullName,
+      first_name: first || null,
+      middle_name: middle || null,
+      last_name: last || null,
+      phone_number: phoneInfo.local,
+      msisdn: entity.msisdn || phoneInfo.msisdn,
+      network: phoneInfo.carrier,
+      gender: formatGender(entity.gender),
+      date_of_birth: entity.date_of_birth || entity.dob || null,
+      nationality: entity.nationality || 'NGA',
+      verified_by: 'VERRY Mobile ID Limited',
+    };
+
+    if (photoSrc) {
+      dataObj.photo_available = true;
+    }
+
+    const normalizedResponse = {
+      status: 'verified',
+      verified: true,
+      data: dataObj,
+      meta: {
+        provider_mode: settings.mode,
+        lookup_tier: settings.tier,
+        latency_ms: latencyMs,
+        timestamp: new Date().toISOString(),
+      },
+    };
+
+    return { fullName, initials, photoSrc, entity, normalizedResponse };
+  }
+
+  /* ---------------- Lookup Execution ---------------- */
+
+  async function runVerification({ force = false } = {}) {
     const phoneInfo = normalizeNigerianPhone(dom.phoneInput.value);
     if (!phoneInfo.valid) {
-      dom.resultCard.hidden = true;
-      showAlert(
-        'Invalid Nigerian Phone Number',
-        'Please enter a valid 11-digit Nigerian mobile number (e.g. 08031234567, 09011111111, or +2348031234567).',
+      verifiedRecipient = null;
+      lastVerifiedKey = '';
+      updatePayButtonState();
+      showEnquiryError(
+        'Invalid Nigerian Number',
+        'Enter a valid 11-digit Nigerian mobile number (080, 090, 070, 081, 091, or +234 format).',
         { warning: true }
       );
-      dom.phoneInput.focus();
+      renderInspectorError(
+        {
+          code: 'INVALID_PHONE_NUMBER',
+          httpStatus: 400,
+          message: 'Phone number must be a valid 11-digit Nigerian MSISDN.',
+        },
+        null
+      );
       return;
     }
 
-    setLoading(true);
+    const lookupKey = `${phoneInfo.local}|${settings.mode}|${settings.tier}`;
+    if (!force && lookupKey === lastVerifiedKey && verifiedRecipient) {
+      return;
+    }
+
+    const currentReqId = ++requestSeq;
+    verifiedRecipient = null;
+    updatePayButtonState();
+    showEnquiryState('loading');
+    renderInspectorLoading(phoneInfo);
+
+    const startedAt = performance.now();
+
     try {
-      const data = await queryDojah(phoneInfo);
-      renderResult(data, phoneInfo);
+      const rawPayload = await queryDojah(phoneInfo);
+      if (currentReqId !== requestSeq) return; // Discard stale response
+
+      const latencyMs = Math.max(12, Math.round(performance.now() - startedAt));
+      const result = buildNormalizedB2BPayload(rawPayload, phoneInfo, latencyMs);
+
+      verifiedRecipient = {
+        ...result,
+        phoneInfo,
+      };
+      lastVerifiedKey = lookupKey;
+
+      // Render Teal Verified Recipient Card
+      dom.verifiedFullName.textContent = result.fullName;
+      dom.verifiedMeta.textContent = `${phoneInfo.formatted} · ${phoneInfo.carrier}`;
+
+      if (result.photoSrc) {
+        dom.verifiedPhoto.src = result.photoSrc;
+        dom.verifiedPhoto.hidden = false;
+        dom.verifiedInitials.hidden = true;
+        dom.verifiedPhoto.onerror = () => {
+          dom.verifiedPhoto.hidden = true;
+          dom.verifiedInitials.textContent = result.initials;
+          dom.verifiedInitials.hidden = false;
+        };
+      } else {
+        dom.verifiedPhoto.hidden = true;
+        dom.verifiedPhoto.removeAttribute('src');
+        dom.verifiedInitials.textContent = result.initials;
+        dom.verifiedInitials.hidden = false;
+      }
+
+      showEnquiryState('verified');
+      updatePayButtonState();
+      renderInspectorSuccess(result.normalizedResponse, latencyMs);
     } catch (err) {
-      dom.resultCard.hidden = true;
+      if (currentReqId !== requestSeq) return;
+
+      const latencyMs = Math.max(12, Math.round(performance.now() - startedAt));
+      verifiedRecipient = null;
+      lastVerifiedKey = '';
+      updatePayButtonState();
+      renderInspectorError(err, phoneInfo, latencyMs);
 
       if (err.code === 'MISSING_CREDENTIALS') {
-        showAlert('API Keys Required', err.message, {
+        showEnquiryError('Dojah Credentials Required', err.message, {
           warning: true,
           actions: [
+            { label: 'Open API Settings', primary: true, onClick: openSettingsModal },
             {
-              label: 'Open API Settings',
-              primary: true,
-              onClick: () => openDropdown(),
-            },
-            {
-              label: 'Switch to Demo Mode',
+              label: 'Use Demo Mode',
               onClick: () => {
                 persistSettings({ ...settings, mode: 'demo' });
-                hideAlert();
-                handleLookup();
+                runVerification({ force: true });
               },
             },
           ],
         });
       } else if (err.code === 'NETWORK_OR_CORS') {
-        showAlert('Direct Browser Request Blocked (CORS / Network)', err.message, {
+        showEnquiryError('Network / CORS Notice', err.message, {
           warning: true,
           actions: [
             {
-              label: 'Try in Demo Mode',
+              label: 'Switch to Demo Mode',
               primary: true,
               onClick: () => {
                 persistSettings({ ...settings, mode: 'demo' });
-                hideAlert();
-                handleLookup();
+                runVerification({ force: true });
               },
             },
-            {
-              label: 'Open API Settings',
-              onClick: () => openDropdown(),
-            },
+            { label: 'API Settings', onClick: openSettingsModal },
           ],
         });
       } else {
-        showAlert('Lookup Failed', err.message, {
-          actions:
-            err.code === 'HTTP_401'
-              ? [{ label: 'Check API Keys', primary: true, onClick: () => openDropdown() }]
-              : [],
-        });
+        showEnquiryError(
+          err.code === 'HTTP_404' ? 'Recipient Not Found' : 'Verification Failed',
+          err.message,
+          {
+            actions:
+              err.code === 'HTTP_401'
+                ? [{ label: 'Check API Keys', primary: true, onClick: openSettingsModal }]
+                : [{ label: 'Retry', onClick: () => runVerification({ force: true }) }],
+          }
+        );
       }
-    } finally {
-      setLoading(false);
     }
   }
 
-  // Dropdown toggle & outside click
-  dom.dropdownTrigger.addEventListener('click', (e) => {
-    e.stopPropagation();
-    toggleDropdown();
-  });
+  /* ---------------- Checkout & Receipt Flow ---------------- */
 
-  dom.closeDropdownBtn.addEventListener('click', closeDropdown);
+  function showSimulatedReceipt() {
+    if (!verifiedRecipient) return;
 
-  document.addEventListener('click', (e) => {
-    if (!dom.dropdownPanel.hidden && !dom.dropdown.contains(e.target)) {
-      closeDropdown();
-    }
+    const product = getActiveProduct();
+    const { fullName, phoneInfo } = verifiedRecipient;
+
+    walletBalance = Math.max(0, walletBalance - product.amount);
+    dom.walletBalanceDisplay.textContent = `₦${walletBalance.toLocaleString('en-NG', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
+
+    const refSuffix = Math.floor(100000 + Math.random() * 900000);
+    const now = new Date();
+    const dateStamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(
+      now.getDate()
+    ).padStart(2, '0')}`;
+
+    dom.receiptSubtitle.textContent =
+      txnType === 'data'
+        ? `${selectedData.bundle} data sent to verified recipient`
+        : 'Airtime top-up sent to verified recipient';
+    dom.receiptAmount.textContent = `₦${product.amount.toLocaleString('en-NG', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
+    dom.receiptName.textContent = fullName;
+    dom.receiptPhone.textContent = phoneInfo.formatted;
+    dom.receiptNetwork.textContent = phoneInfo.carrier;
+    dom.receiptProduct.textContent = product.title;
+    dom.receiptRef.textContent = `VRY-${dateStamp}-${refSuffix}`;
+    dom.receiptTime.textContent = now.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+
+    dom.checkoutView.hidden = true;
+    dom.receiptView.hidden = false;
+  }
+
+  function resetToNewTransaction() {
+    dom.receiptView.hidden = true;
+    dom.checkoutView.hidden = false;
+    dom.phoneInput.value = '';
+    dom.clearInputBtn.hidden = true;
+    dom.networkPill.hidden = true;
+    clearVerifiedRecipient(true);
+    dom.phoneInput.focus();
+  }
+
+  /* ---------------- Event Listeners ---------------- */
+
+  // API Settings Modal Controls
+  dom.openSettingsBtn.addEventListener('click', openSettingsModal);
+  dom.inspectorSettingsLink.addEventListener('click', openSettingsModal);
+  dom.closeModalBtn.addEventListener('click', closeSettingsModal);
+
+  dom.modal.addEventListener('click', (e) => {
+    if (e.target === dom.modal) closeSettingsModal();
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !dom.dropdownPanel.hidden) {
-      closeDropdown();
-      dom.dropdownTrigger.focus();
+    if (e.key === 'Escape' && !dom.modal.hidden) {
+      closeSettingsModal();
     }
   });
 
-  // Live preview of credential fields inside dropdown
   dom.apiMode.addEventListener('change', () => {
-    updateDropdownModeFields(dom.apiMode.value);
+    updateModalModeFields(dom.apiMode.value);
   });
 
-  // Secret key visibility toggle
   dom.toggleSecretBtn.addEventListener('click', () => {
-    const isPassword = dom.dojahSecretKey.type === 'password';
-    dom.dojahSecretKey.type = isPassword ? 'text' : 'password';
+    dom.dojahSecretKey.type = dom.dojahSecretKey.type === 'password' ? 'text' : 'password';
   });
 
-  // Save API settings
   dom.settingsForm.addEventListener('submit', (e) => {
     e.preventDefault();
     persistSettings({
@@ -766,11 +994,19 @@
       secretKey: dom.dojahSecretKey.value.trim(),
       remember: dom.rememberKeys.checked,
     });
-    hideAlert();
-    showSettingsFeedback('Settings saved!');
+    lastVerifiedKey = '';
+    showSettingsFeedback('API settings saved to browser.');
+
+    // If a valid number is already entered, automatically re-verify with the updated mode/tier
+    const currentPhone = normalizeNigerianPhone(dom.phoneInput.value);
+    if (currentPhone.valid && !dom.checkoutView.hidden) {
+      setTimeout(() => {
+        closeSettingsModal();
+        runVerification({ force: true });
+      }, 450);
+    }
   });
 
-  // Clear / Reset API settings
   dom.clearKeysBtn.addEventListener('click', () => {
     try {
       localStorage.removeItem(STORAGE_KEY);
@@ -784,69 +1020,180 @@
       secretKey: '',
       remember: true,
     });
-    showSettingsFeedback('Reset to Demo Mode & keys cleared.');
+    lastVerifiedKey = '';
+    showSettingsFeedback('Credentials cleared. Reset to Demo Mode.');
   });
 
-  // Lookup form
-  dom.lookupForm.addEventListener('submit', handleLookup);
+  // Transaction Type Tabs (Buy Airtime / Buy Data)
+  function switchTransactionType(nextType) {
+    txnType = nextType;
+    const isAirtime = txnType === 'airtime';
 
+    dom.tabAirtime.classList.toggle('is-active', isAirtime);
+    dom.tabAirtime.setAttribute('aria-selected', String(isAirtime));
+    dom.tabData.classList.toggle('is-active', !isAirtime);
+    dom.tabData.setAttribute('aria-selected', String(!isAirtime));
+
+    dom.airtimeOptions.hidden = !isAirtime;
+    dom.dataOptions.hidden = isAirtime;
+    dom.amountSelectorLabel.textContent = isAirtime ? 'Select Airtime Amount' : 'Select Data Bundle';
+
+    updatePayButtonState();
+    refreshSampleRequestCode();
+  }
+
+  dom.tabAirtime.addEventListener('click', () => switchTransactionType('airtime'));
+  dom.tabData.addEventListener('click', () => switchTransactionType('data'));
+
+  // Amount & Data Bundle Option Pills
+  dom.airtimeOptions.addEventListener('click', (e) => {
+    const pill = e.target.closest('.option-pill');
+    if (!pill) return;
+    dom.airtimeOptions.querySelectorAll('.option-pill').forEach((el) => el.classList.remove('is-selected'));
+    pill.classList.add('is-selected');
+    selectedAirtime = {
+      amount: Number(pill.dataset.amount),
+      label: pill.dataset.label,
+    };
+    updatePayButtonState();
+  });
+
+  dom.dataOptions.addEventListener('click', (e) => {
+    const pill = e.target.closest('.option-pill');
+    if (!pill) return;
+    dom.dataOptions.querySelectorAll('.option-pill').forEach((el) => el.classList.remove('is-selected'));
+    pill.classList.add('is-selected');
+    selectedData = {
+      amount: Number(pill.dataset.amount),
+      bundle: pill.dataset.bundle,
+      label: pill.dataset.label,
+    };
+    updatePayButtonState();
+  });
+
+  // Phone Input: Live Network Detection + Auto-Trigger Name Enquiry on Valid 11-Digit Number
   dom.phoneInput.addEventListener('input', () => {
-    dom.clearInputBtn.hidden = dom.phoneInput.value.length === 0;
+    const raw = dom.phoneInput.value;
+    dom.clearInputBtn.hidden = raw.length === 0;
+    updateNetworkPill(raw);
+    refreshSampleRequestCode();
+
+    clearTimeout(autoLookupTimer);
+    const phoneInfo = normalizeNigerianPhone(raw);
+
+    if (phoneInfo.valid) {
+      autoLookupTimer = setTimeout(() => {
+        runVerification();
+      }, 240);
+    } else {
+      requestSeq++; // Cancel any in-flight verification
+      if (verifiedRecipient || !dom.enquiryError.hidden || !dom.enquiryLoading.hidden) {
+        clearVerifiedRecipient(false);
+      }
+      if (!raw.trim()) {
+        renderInspectorIdle();
+      }
+    }
   });
 
   dom.clearInputBtn.addEventListener('click', () => {
+    clearTimeout(autoLookupTimer);
+    requestSeq++;
     dom.phoneInput.value = '';
     dom.clearInputBtn.hidden = true;
+    dom.networkPill.hidden = true;
+    clearVerifiedRecipient(true);
     dom.phoneInput.focus();
   });
 
-  // Quick sample pills
-  dom.samplePills.forEach((pill) => {
-    pill.addEventListener('click', () => {
-      dom.phoneInput.value = pill.dataset.phone || '';
+  // Manual Verify & Re-verify triggers
+  dom.verifyRecipientBtn.addEventListener('click', () => {
+    clearTimeout(autoLookupTimer);
+    runVerification({ force: true });
+  });
+
+  dom.reverifyBtn.addEventListener('click', () => {
+    clearTimeout(autoLookupTimer);
+    runVerification({ force: true });
+  });
+
+  // Quick-fill Test Chips
+  dom.testChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const phone = chip.dataset.phone || '';
+      clearTimeout(autoLookupTimer);
+      dom.phoneInput.value = phone;
       dom.clearInputBtn.hidden = false;
-      handleLookup();
+      updateNetworkPill(phone);
+      refreshSampleRequestCode();
+      runVerification({ force: true });
     });
   });
 
-  // Copy details button
-  dom.copyDetailsBtn.addEventListener('click', async () => {
-    if (!lastResult) return;
-    const { entity, phoneInfo } = lastResult;
-    const summary = [
-      `Name: ${dom.fullNameDisplay.textContent}`,
-      `Phone: ${phoneInfo.formatted} (${phoneInfo.local})`,
-      `MSISDN: ${entity.msisdn || phoneInfo.msisdn}`,
-      `Gender: ${formatGender(entity.gender)}`,
-      `DOB: ${entity.date_of_birth || entity.dob || 'N/A'}`,
-      `Nationality: ${entity.nationality || 'NGA'}`,
-      `Network: ${phoneInfo.carrier}`,
-    ]
-      .filter(Boolean)
-      .join('\n');
+  // Confirm & Pay Form Submit
+  dom.simulatorForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!verifiedRecipient) {
+      runVerification({ force: true });
+      return;
+    }
+    showSimulatedReceipt();
+  });
+
+  // Receipt Reset Button
+  dom.newTransactionBtn.addEventListener('click', resetToNewTransaction);
+
+  // Right Column API Inspector Tabs & Copy
+  function switchInspectorTab(panel) {
+    activeInspectorPanel = panel;
+    const isResponse = panel === 'response';
+
+    dom.tabLiveResponse.classList.toggle('is-active', isResponse);
+    dom.tabLiveResponse.setAttribute('aria-selected', String(isResponse));
+    dom.tabSampleRequest.classList.toggle('is-active', !isResponse);
+    dom.tabSampleRequest.setAttribute('aria-selected', String(!isResponse));
+
+    dom.panelLiveResponse.hidden = !isResponse;
+    dom.panelSampleRequest.hidden = isResponse;
+    dom.copyInspectorText.textContent = isResponse ? 'Copy JSON' : 'Copy cURL';
+  }
+
+  dom.tabLiveResponse.addEventListener('click', () => switchInspectorTab('response'));
+  dom.tabSampleRequest.addEventListener('click', () => switchInspectorTab('request'));
+
+  dom.copyInspectorBtn.addEventListener('click', async () => {
+    const textToCopy = activeInspectorPanel === 'response' ? currentRawJson : currentRawCurl;
+    const defaultLabel = activeInspectorPanel === 'response' ? 'Copy JSON' : 'Copy cURL';
 
     try {
-      await navigator.clipboard.writeText(summary);
-      dom.copyBtnText.textContent = 'Copied!';
+      await navigator.clipboard.writeText(textToCopy);
+      dom.copyInspectorText.textContent = 'Copied!';
       setTimeout(() => {
-        dom.copyBtnText.textContent = 'Copy Details';
+        dom.copyInspectorText.textContent = defaultLabel;
       }, 1800);
     } catch {
-      dom.copyBtnText.textContent = 'Copy failed';
+      dom.copyInspectorText.textContent = 'Copy Failed';
       setTimeout(() => {
-        dom.copyBtnText.textContent = 'Copy Details';
+        dom.copyInspectorText.textContent = defaultLabel;
       }, 1800);
     }
   });
 
-  // Raw JSON toggle
-  dom.toggleJsonBtn.addEventListener('click', () => {
-    const willOpen = dom.rawJsonDrawer.hidden;
-    dom.rawJsonDrawer.hidden = !willOpen;
-    dom.toggleJsonBtn.setAttribute('aria-expanded', String(willOpen));
-    dom.toggleJsonBtn.textContent = willOpen ? 'Hide Raw JSON' : 'View Raw JSON';
-  });
+  // Update phone status clock subtly
+  function updatePhoneClock() {
+    if (!dom.phoneClock) return;
+    const now = new Date();
+    dom.phoneClock.textContent = now.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+  }
 
-  // Initialize UI
+  /* ---------------- Initial Boot ---------------- */
+
   syncSettingsUI();
+  updatePhoneClock();
+  updatePayButtonState();
+  renderInspectorIdle();
 })();

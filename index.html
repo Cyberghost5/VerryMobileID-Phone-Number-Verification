@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VerryMobileID - Nigerian Phone Number Identity Lookup</title>
+  <title>VERRY Mobile ID Limited — B2B Mobile Name Enquiry API Demo</title>
+  <meta
+    name="description"
+    content="VERRY Mobile ID Limited provides real-time B2B phone number Name Enquiry APIs for Nigerian commercial banks, fintechs, and telecom top-up platforms."
+  />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -12,289 +16,578 @@
 <body>
   <div class="page-bg" aria-hidden="true"></div>
 
-  <!-- Top Navigation -->
+  <!-- Top Navigation (Primary Navy #0D1B3E) -->
   <header class="navbar">
     <div class="container navbar-inner">
-      <a href="#" class="brand" aria-label="VerryMobileID Home">
-        <span class="brand-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <a href="#" class="brand" aria-label="VERRY Mobile ID Limited Home">
+        <span class="brand-logo-slot" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
             <path d="m9 12 2 2 4-4" />
           </svg>
         </span>
-        <span class="brand-text">VerryMobile<strong>ID</strong></span>
+        <span class="brand-wordmark">
+          <span class="brand-name"><strong>VERRY</strong> Mobile ID <span class="brand-ltd">Limited</span></span>
+          <span class="brand-domain">verrymobileid.africa</span>
+        </span>
       </a>
 
       <div class="nav-actions">
-        <span id="modeBadge" class="status-pill status-pill--demo" title="Current lookup environment">
+        <span id="modeBadge" class="status-pill status-pill--demo" title="Active API environment">
           <span class="status-dot"></span>
           <span id="modeBadgeText">Demo Mode</span>
         </span>
 
-        <!-- API Settings Dropdown -->
-        <div class="dropdown" id="apiDropdown">
-          <button
-            type="button"
-            id="apiDropdownTrigger"
-            class="btn btn-outline dropdown-trigger"
-            aria-expanded="false"
-            aria-controls="apiDropdownPanel"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4" />
-            </svg>
-            <span>API Settings</span>
-            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
-          </button>
-
-          <div id="apiDropdownPanel" class="dropdown-panel" role="dialog" aria-label="Dojah API Settings" hidden>
-            <div class="dropdown-header">
-              <div>
-                <h2 class="dropdown-title">Dojah API Configuration</h2>
-                <p class="dropdown-subtitle">Set your environment and credentials for lookups.</p>
-              </div>
-              <button type="button" id="closeDropdownBtn" class="icon-btn" aria-label="Close API settings">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              </button>
-            </div>
-
-            <form id="apiSettingsForm" class="dropdown-body" novalidate>
-              <div class="form-group">
-                <label for="apiMode">Mode</label>
-                <select id="apiMode" name="apiMode">
-                  <option value="demo">Demo Mode</option>
-                  <option value="sandbox" selected>Dojah Sandbox</option>
-                  <option value="production">Dojah Live Production</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label for="lookupTier">Lookup Tier</label>
-                <select id="lookupTier" name="lookupTier">
-                  <option value="basic">Bio Details Only</option>
-                  <option value="advanced">Full Details + Photo</option>
-                </select>
-              </div>
-
-              <div id="credentialsGroup" class="credentials-group">
-                <div class="form-group">
-                  <label for="dojahAppId">Dojah App ID <span class="header-tag">AppId</span></label>
-                  <input
-                    type="text"
-                    id="dojahAppId"
-                    name="dojahAppId"
-                    value="6b19332acf9b36216943793b"
-                    placeholder="e.g. 64a1b2c3d4e5f67890123456"
-                    autocomplete="off"
-                    spellcheck="false"
-                  />
-                </div>
-
-                <div class="form-group">
-                  <label for="dojahSecretKey">Dojah Secret Key <span class="header-tag">Authorization</span></label>
-                  <div class="input-with-action">
-                    <input
-                      type="password"
-                      id="dojahSecretKey"
-                      name="dojahSecretKey"
-                      placeholder="e.g. test_sk_..."
-                      value="test_sk_zg6b1PVa7o0qp44gKkfo2yX1d"
-                      autocomplete="off"
-                      spellcheck="false"
-                    />
-                    <button type="button" id="toggleSecretBtn" class="input-action-btn" aria-label="Toggle secret key visibility">
-                      <svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                        <circle cx="12" cy="12" r="3" />
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-
-                <label class="checkbox-row">
-                  <input type="checkbox" id="rememberKeys" checked />
-                  <span>Save keys in this browser's local storage</span>
-                </label>
-
-                <div id="sandboxTip" class="mini-callout" hidden>
-                  <strong>Sandbox tip:</strong> Dojah's official test phone number is <code>09011111111</code>.
-                </div>
-              </div>
-
-              <div class="dropdown-footer">
-                <button type="button" id="clearKeysBtn" class="btn btn-ghost btn-sm">Reset</button>
-                <button type="submit" class="btn btn-primary btn-sm">Save Settings</button>
-              </div>
-
-              <p id="settingsSavedMsg" class="saved-toast" role="status" aria-live="polite" hidden></p>
-            </form>
-          </div>
-        </div>
+        <button
+          type="button"
+          id="openSettingsBtn"
+          class="btn btn-nav"
+          aria-haspopup="dialog"
+          aria-controls="apiSettingsModal"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4" />
+          </svg>
+          <span>API Settings</span>
+        </button>
       </div>
     </div>
   </header>
 
   <!-- Main Content -->
   <main class="main">
-    <section class="hero container">
-      <div class="hero-copy">
+    <div class="container">
+      <!-- B2B Hero Section -->
+      <section class="hero-copy">
         <div class="eyebrow">
           <span class="ng-flag" aria-hidden="true">
             <span class="ng-green"></span><span class="ng-white"></span><span class="ng-green"></span>
           </span>
-          <span>Nigerian Mobile Identity Lookup</span>
+          <span>B2B Name Enquiry API for Banks, Fintechs &amp; Billers</span>
         </div>
-        <h1>Verify a Nigerian phone number in seconds.</h1>
+        <h1>
+          Verify mobile recipients <span>before every airtime &amp; data payout.</span>
+        </h1>
         <p class="hero-lead">
-          Enter any Nigerian mobile number below to retrieve linked customer identity details powered by the Dojah Phone Number Lookup API.
+          Eliminate wrong-number top-up disputes across Nigerian banking apps. VERRY Mobile ID brings instant NIP-style recipient name confirmation to MTN, Airtel, Glo, and 9mobile transactions prior to payment authorization.
         </p>
-      </div>
+      </section>
 
-      <!-- Lookup Search Card -->
-      <div class="search-card">
-        <form id="lookupForm" class="search-form" novalidate>
-          <label for="phoneInput" class="sr-only">Nigerian Phone Number</label>
-          <div class="phone-input-wrapper">
-            <div class="country-prefix" aria-hidden="true">
-              <span class="ng-flag">
-                <span class="ng-green"></span><span class="ng-white"></span><span class="ng-green"></span>
-              </span>
-              <span>+234</span>
+      <!-- Two-Column Pitch Showcase -->
+      <section class="showcase-grid" aria-label="Interactive Bank App Simulator and API Inspector">
+        <!-- LEFT COLUMN: Interactive Smartphone Bank-App Simulator -->
+        <div class="simulator-column">
+          <div class="column-kicker">
+            <span class="kicker-dot"></span>
+            <span>Interactive Partner Checkout Demo</span>
+          </div>
+
+          <div class="phone-bezel">
+            <div class="phone-notch" aria-hidden="true">
+              <span class="notch-speaker"></span>
+              <span class="notch-camera"></span>
             </div>
-            <input
-              type="tel"
-              id="phoneInput"
-              name="phone"
-              class="phone-input"
-              placeholder="0803 123 4567"
-              inputmode="tel"
-              autocomplete="tel"
-              aria-describedby="phoneHint"
-            />
-            <button type="button" id="clearInputBtn" class="clear-input-btn" aria-label="Clear phone number" hidden>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
-          </div>
-          <button type="submit" id="lookupBtn" class="btn btn-primary btn-lg lookup-btn">
-            <span class="btn-label">Lookup Details</span>
-            <span class="btn-spinner" aria-hidden="true" hidden></span>
-          </button>
-        </form>
 
-        <div class="search-meta">
-          <p id="phoneHint" class="search-hint">
-            Supports <code>080...</code>, <code>090...</code>, <code>070...</code>, or <code>+234...</code> formats.
-          </p>
-          <div class="sample-pills" aria-label="Quick sample numbers">
-            <span class="sample-label">Try:</span>
-            <button type="button" class="sample-pill" data-phone="09011111111">09011111111</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Alert Banner (Errors / Warnings) -->
-      <div id="alertBox" class="alert" role="alert" hidden>
-        <div class="alert-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10" />
-            <line x1="12" y1="8" x2="12" y2="12" />
-            <line x1="12" y1="16" x2="12.01" y2="16" />
-          </svg>
-        </div>
-        <div class="alert-content">
-          <h3 id="alertTitle" class="alert-title"></h3>
-          <p id="alertMessage" class="alert-message"></p>
-          <div id="alertActions" class="alert-actions" hidden></div>
-        </div>
-      </div>
-
-      <!-- Loading Skeleton -->
-      <div id="loadingCard" class="result-card skeleton-card" aria-live="polite" hidden>
-        <div class="skeleton-header">
-          <div class="skeleton skeleton-avatar"></div>
-          <div class="skeleton-lines">
-            <div class="skeleton skeleton-title"></div>
-            <div class="skeleton skeleton-sub"></div>
-          </div>
-        </div>
-        <div class="skeleton-grid">
-          <div class="skeleton skeleton-cell"></div>
-          <div class="skeleton skeleton-cell"></div>
-          <div class="skeleton skeleton-cell"></div>
-          <div class="skeleton skeleton-cell"></div>
-          <div class="skeleton skeleton-cell"></div>
-          <div class="skeleton skeleton-cell"></div>
-        </div>
-      </div>
-
-      <!-- Customer Details Result Card -->
-      <article id="resultCard" class="result-card" aria-live="polite" hidden>
-        <div class="result-header">
-          <div class="profile-summary">
-            <div class="avatar-wrap" id="avatarWrap">
-              <img id="profilePhoto" class="profile-photo" alt="Customer profile photo" hidden />
-              <div id="profileInitials" class="profile-initials" aria-hidden="true">JD</div>
-            </div>
-            <div class="profile-headline">
-              <div class="badge-row">
-                <span class="verified-badge">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="20 6 9 17 4 12" />
+            <div class="phone-screen">
+              <!-- Simulated OS Status Bar -->
+              <div class="phone-status-bar" aria-hidden="true">
+                <span class="status-time" id="phoneClock">09:41</span>
+                <div class="status-icons">
+                  <span class="signal-tag">5G</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M2 20h3v-4H2v4zm5 0h3v-8H7v8zm5 0h3v-12h-3v12zm5 0h3V4h-3v16z" />
                   </svg>
-                  Record Found
-                </span>
-                <span id="resultSourceBadge" class="meta-badge">Demo · Advanced</span>
+                  <svg width="18" height="14" viewBox="0 0 28 16" fill="none">
+                    <rect x="1" y="2" width="22" height="12" rx="3" stroke="currentColor" stroke-width="1.8" />
+                    <rect x="3.5" y="4.5" width="15" height="7" rx="1.5" fill="currentColor" />
+                    <path d="M25 6v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  </svg>
+                </div>
               </div>
-              <h2 id="fullNameDisplay" class="customer-name">—</h2>
-              <p id="phoneSummaryDisplay" class="customer-phone">—</p>
+
+              <!-- Bank App Header -->
+              <div class="bank-app-header">
+                <div class="bank-brand">
+                  <span class="bank-badge" aria-hidden="true">VB</span>
+                  <div>
+                    <div class="bank-title">VerryBank Mobile</div>
+                    <div class="bank-subtitle">Buy Airtime &amp; Data</div>
+                  </div>
+                </div>
+                <div class="bank-balance">
+                  <span class="balance-label">Wallet Balance</span>
+                  <span class="balance-amount" id="walletBalanceDisplay">₦248,500.00</span>
+                </div>
+              </div>
+
+              <!-- SCREEN A: Checkout Form -->
+              <div id="checkoutView" class="bank-app-body">
+                <!-- Transaction Type Tabs -->
+                <div class="txn-tabs" role="tablist" aria-label="Transaction type">
+                  <button
+                    type="button"
+                    id="tabAirtime"
+                    class="txn-tab is-active"
+                    role="tab"
+                    aria-selected="true"
+                    data-txn="airtime"
+                  >
+                    Buy Airtime
+                  </button>
+                  <button
+                    type="button"
+                    id="tabData"
+                    class="txn-tab"
+                    role="tab"
+                    aria-selected="false"
+                    data-txn="data"
+                  >
+                    Buy Data
+                  </button>
+                </div>
+
+                <form id="simulatorForm" class="sim-form" novalidate>
+                  <!-- Recipient Phone Number -->
+                  <div class="sim-field">
+                    <div class="sim-label-row">
+                      <label for="phoneInput" class="sim-label">Recipient Phone Number</label>
+                      <span id="networkPill" class="network-pill" hidden>
+                        <span class="network-dot"></span>
+                        <span id="networkPillText">MTN</span>
+                      </span>
+                    </div>
+
+                    <div class="sim-phone-wrap">
+                      <span class="sim-prefix" aria-hidden="true">+234</span>
+                      <input
+                        type="tel"
+                        id="phoneInput"
+                        name="phone"
+                        class="sim-phone-input"
+                        placeholder="0803 456 7890"
+                        inputmode="tel"
+                        autocomplete="off"
+                        spellcheck="false"
+                      />
+                      <button type="button" id="clearInputBtn" class="sim-clear-btn" aria-label="Clear phone number" hidden>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                          <line x1="18" y1="6" x2="6" y2="18" />
+                          <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                      </button>
+                    </div>
+
+                    <!-- Quick-fill test chips -->
+                    <div class="test-chips" aria-label="Quick test phone numbers">
+                      <span class="chips-label">Test:</span>
+                      <button type="button" class="test-chip test-chip--sandbox" data-phone="09011111111" title="Dojah Sandbox & Demo test number">
+                        09011111111 <em>Sandbox</em>
+                      </button>
+                      <button type="button" class="test-chip" data-phone="08034567890" title="MTN Demo sample">
+                        08034567890
+                      </button>
+                      <button type="button" class="test-chip" data-phone="08052345678" title="Glo Demo sample">
+                        08052345678
+                      </button>
+                      <button type="button" class="test-chip" data-phone="08098765432" title="9mobile Demo sample">
+                        08098765432
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Live Recipient Name Enquiry Area -->
+                  <div class="enquiry-section" aria-live="polite">
+                    <!-- Idle / Manual Verify Prompt -->
+                    <div id="enquiryIdle" class="enquiry-idle">
+                      <div class="enquiry-idle-text">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                          <path d="m9 12 2 2 4-4" />
+                        </svg>
+                        <span>Enter an 11-digit Nigerian number for automatic Name Enquiry.</span>
+                      </div>
+                      <button type="button" id="verifyRecipientBtn" class="btn-verify-inline">
+                        Verify Recipient
+                      </button>
+                    </div>
+
+                    <!-- Loading Shimmer -->
+                    <div id="enquiryLoading" class="enquiry-loading" hidden>
+                      <div class="sim-spinner" aria-hidden="true"></div>
+                      <div>
+                        <div class="enquiry-loading-title">Verifying recipient name...</div>
+                        <div class="enquiry-loading-sub">Querying VERRY Mobile ID Name Enquiry API</div>
+                      </div>
+                    </div>
+
+                    <!-- Verified Recipient Card (Teal #00A88F) -->
+                    <div id="verifiedCard" class="verified-card" hidden>
+                      <div class="verified-card-top">
+                        <span class="verified-pill">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="20 6 9 17 4 12" />
+                          </svg>
+                          Verified by VERRY Mobile ID
+                        </span>
+                        <button type="button" id="reverifyBtn" class="reverify-link" title="Re-run verification">
+                          Re-verify
+                        </button>
+                      </div>
+
+                      <div class="verified-identity">
+                        <div class="verified-avatar" id="verifiedAvatarWrap">
+                          <img id="verifiedPhoto" class="verified-photo" alt="Verified recipient photo" hidden />
+                          <span id="verifiedInitials" class="verified-initials">CO</span>
+                        </div>
+                        <div class="verified-copy">
+                          <div class="verified-eyebrow">Verified Recipient</div>
+                          <div id="verifiedFullName" class="verified-name">—</div>
+                          <div id="verifiedMeta" class="verified-meta">—</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- In-App Error State -->
+                    <div id="enquiryError" class="enquiry-error" role="alert" hidden>
+                      <div class="enquiry-error-head">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="10" />
+                          <line x1="12" y1="8" x2="12" y2="12" />
+                          <line x1="12" y1="16" x2="12.01" y2="16" />
+                        </svg>
+                        <strong id="enquiryErrorTitle">Verification Failed</strong>
+                      </div>
+                      <p id="enquiryErrorMsg" class="enquiry-error-msg"></p>
+                      <div id="enquiryErrorActions" class="enquiry-error-actions" hidden></div>
+                    </div>
+                  </div>
+
+                  <!-- Amount / Data Bundle Selector -->
+                  <div class="sim-field">
+                    <div class="sim-label-row">
+                      <label class="sim-label" id="amountSelectorLabel">Select Airtime Amount</label>
+                      <span class="sim-sub-label" id="selectedSummaryTag">₦1,000</span>
+                    </div>
+
+                    <!-- Airtime Pills -->
+                    <div id="airtimeOptions" class="option-grid">
+                      <button type="button" class="option-pill" data-amount="500" data-label="₦500 Airtime">
+                        <span class="option-main">₦500</span>
+                        <span class="option-sub">Instant</span>
+                      </button>
+                      <button type="button" class="option-pill is-selected" data-amount="1000" data-label="₦1,000 Airtime">
+                        <span class="option-main">₦1,000</span>
+                        <span class="option-sub">Popular</span>
+                      </button>
+                      <button type="button" class="option-pill" data-amount="2000" data-label="₦2,000 Airtime">
+                        <span class="option-main">₦2,000</span>
+                        <span class="option-sub">Instant</span>
+                      </button>
+                      <button type="button" class="option-pill" data-amount="5000" data-label="₦5,000 Airtime">
+                        <span class="option-main">₦5,000</span>
+                        <span class="option-sub">Instant</span>
+                      </button>
+                    </div>
+
+                    <!-- Data Bundle Pills -->
+                    <div id="dataOptions" class="option-grid option-grid--data" hidden>
+                      <button type="button" class="option-pill" data-amount="1200" data-bundle="1.5GB" data-label="1.5GB Monthly Plan">
+                        <span class="option-main">1.5GB</span>
+                        <span class="option-sub">₦1,200 · 30d</span>
+                      </button>
+                      <button type="button" class="option-pill is-selected" data-amount="2000" data-bundle="3GB" data-label="3GB Monthly Plan">
+                        <span class="option-main">3GB</span>
+                        <span class="option-sub">₦2,000 · 30d</span>
+                      </button>
+                      <button type="button" class="option-pill" data-amount="4500" data-bundle="10GB" data-label="10GB Monthly Plan">
+                        <span class="option-main">10GB</span>
+                        <span class="option-sub">₦4,500 · 30d</span>
+                      </button>
+                      <button type="button" class="option-pill" data-amount="7500" data-bundle="20GB" data-label="20GB Monthly Plan">
+                        <span class="option-main">20GB</span>
+                        <span class="option-sub">₦7,500 · 30d</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Primary Checkout CTA -->
+                  <button type="submit" id="confirmPayBtn" class="btn btn-teal btn-pay" disabled>
+                    <span id="confirmPayLabel">Verify Recipient to Continue</span>
+                  </button>
+                </form>
+              </div>
+
+              <!-- SCREEN B: Simulated Transaction Receipt -->
+              <div id="receiptView" class="bank-app-body receipt-view" hidden>
+                <div class="receipt-hero">
+                  <div class="receipt-check" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  </div>
+                  <h2 class="receipt-title">Transaction Successful</h2>
+                  <p class="receipt-subtitle" id="receiptSubtitle">Airtime sent to verified recipient</p>
+                  <div class="receipt-amount" id="receiptAmount">₦1,000.00</div>
+                </div>
+
+                <div class="receipt-card">
+                  <div class="receipt-row">
+                    <span>Verified Recipient</span>
+                    <strong id="receiptName">—</strong>
+                  </div>
+                  <div class="receipt-row">
+                    <span>Phone Number</span>
+                    <strong class="mono" id="receiptPhone">—</strong>
+                  </div>
+                  <div class="receipt-row">
+                    <span>Telecom Network</span>
+                    <strong id="receiptNetwork">—</strong>
+                  </div>
+                  <div class="receipt-row">
+                    <span>Product</span>
+                    <strong id="receiptProduct">—</strong>
+                  </div>
+                  <div class="receipt-row">
+                    <span>Verification</span>
+                    <strong class="receipt-verified-tag">VERRY Mobile ID ✓</strong>
+                  </div>
+                  <div class="receipt-row">
+                    <span>Reference</span>
+                    <strong class="mono" id="receiptRef">—</strong>
+                  </div>
+                  <div class="receipt-row">
+                    <span>Timestamp</span>
+                    <strong id="receiptTime">—</strong>
+                  </div>
+                </div>
+
+                <button type="button" id="newTransactionBtn" class="btn btn-navy btn-pay">
+                  New Transaction
+                </button>
+              </div>
+
+              <!-- Home indicator bar -->
+              <div class="phone-home-bar" aria-hidden="true"><span></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: B2B Partner API Live Inspector -->
+        <div class="inspector-column">
+          <div class="column-kicker">
+            <span class="kicker-dot kicker-dot--navy"></span>
+            <span>B2B Partner Engineering View</span>
+          </div>
+
+          <div class="inspector-card">
+            <div class="inspector-header">
+              <div>
+                <h2 class="inspector-title">B2B API Integration Preview</h2>
+                <p class="inspector-subtitle">
+                  Real-time request &amp; normalized JSON response synced with the simulator.
+                </p>
+              </div>
+              <div class="inspector-status-group">
+                <span id="inspectorHttpBadge" class="http-badge http-badge--idle">READY</span>
+                <span id="inspectorLatency" class="latency-badge" hidden>— ms</span>
+              </div>
+            </div>
+
+            <!-- Endpoint Strip -->
+            <div class="endpoint-bar">
+              <span class="http-method">POST</span>
+              <code class="endpoint-url">https://api.verrymobileid.africa/v1/verify-number</code>
+            </div>
+
+            <!-- Inspector Tabs + Copy Action -->
+            <div class="inspector-toolbar">
+              <div class="inspector-tabs" role="tablist" aria-label="API Inspector Views">
+                <button
+                  type="button"
+                  id="tabLiveResponse"
+                  class="inspector-tab is-active"
+                  role="tab"
+                  aria-selected="true"
+                  data-panel="response"
+                >
+                  Live API Response (JSON)
+                </button>
+                <button
+                  type="button"
+                  id="tabSampleRequest"
+                  class="inspector-tab"
+                  role="tab"
+                  aria-selected="false"
+                  data-panel="request"
+                >
+                  Sample Request (cURL / Headers)
+                </button>
+              </div>
+
+              <button type="button" id="copyInspectorBtn" class="btn-copy-code">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span id="copyInspectorText">Copy JSON</span>
+              </button>
+            </div>
+
+            <!-- Code Viewer Panels -->
+            <div class="code-stage">
+              <pre id="panelLiveResponse" class="code-block" role="tabpanel" aria-labelledby="tabLiveResponse"><code id="liveResponseCode"></code></pre>
+              <pre id="panelSampleRequest" class="code-block" role="tabpanel" aria-labelledby="tabSampleRequest" hidden><code id="sampleRequestCode"></code></pre>
+            </div>
+
+            <!-- Inspector Footer Meta -->
+            <div class="inspector-footer">
+              <span id="inspectorProviderMeta">Source: Demo Mode · Advanced Tier</span>
+              <button type="button" id="inspectorSettingsLink" class="inspector-link">
+                Configure Dojah Keys &rarr;
+              </button>
             </div>
           </div>
 
-          <div class="result-actions">
-            <button type="button" id="copyDetailsBtn" class="btn btn-outline btn-sm">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-              </svg>
-              <span id="copyBtnText">Copy Details</span>
-            </button>
+          <!-- B2B Value Highlights -->
+          <div class="b2b-metrics">
+            <div class="metric-card">
+              <div class="metric-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </div>
+              <div>
+                <h3>Zero Wrong-Number Disputes</h3>
+                <p>Customers confirm the registered subscriber name before debiting their bank account or wallet.</p>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
+              </div>
+              <div>
+                <h3>Drop-In REST Integration</h3>
+                <p>Single <code>POST</code> endpoint with <code>x-api-key</code> auth designed for banking apps, USSD, and agency networks.</p>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+                  <line x1="12" y1="18" x2="12.01" y2="18" />
+                </svg>
+              </div>
+              <div>
+                <h3>All Nigerian Telcos Covered</h3>
+                <p>Auto-normalizes <code>080</code>–<code>091</code> and <code>+234</code> formats across MTN, Airtel, Glo, and 9mobile.</p>
+              </div>
+            </div>
           </div>
         </div>
-
-        <div id="detailsGrid" class="details-grid">
-          <!-- Populated dynamically by app.js -->
-        </div>
-
-        <div class="result-footer">
-          <div class="footer-meta">
-            <span id="lookupTimestamp">Looked up just now</span>
-          </div>
-          <button type="button" id="toggleJsonBtn" class="text-btn" aria-expanded="false" aria-controls="rawJsonDrawer">
-            View Raw JSON
-          </button>
-        </div>
-
-        <div id="rawJsonDrawer" class="json-drawer" hidden>
-          <pre><code id="rawJsonCode"></code></pre>
-        </div>
-      </article>
-    </section>
+      </section>
+    </div>
   </main>
 
+  <!-- Footer -->
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>VerryMobileID - Sample Client Prototype &middot; Dojah Phone Number Lookup API</p>
-      <p class="footer-note">For production deployments, route API keys through a server-side proxy.</p>
+      <p><strong>VERRY Mobile ID Limited</strong> &middot; <span class="mono">verrymobileid.africa</span> &middot; B2B Mobile Name Enquiry API</p>
+      <p class="footer-note">Interactive Partner Pitch Demo &middot; Credentials entered in API Settings stay strictly in your browser.</p>
     </div>
   </footer>
+
+  <!-- API Settings Modal -->
+  <div id="apiSettingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle" class="modal-title">API Settings &amp; Environment</h2>
+          <p class="modal-subtitle">Switch between Demo Mode, Dojah Sandbox, or Dojah Live Production.</p>
+        </div>
+        <button type="button" id="closeModalBtn" class="icon-btn" aria-label="Close API Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="apiSettingsForm" class="modal-body" novalidate>
+        <div class="form-group">
+          <label for="apiMode">Environment / Mode</label>
+          <select id="apiMode" name="apiMode">
+            <option value="demo">Demo Mode (Sample Data — No Keys Required)</option>
+            <option value="sandbox">Dojah Sandbox (sandbox.dojah.io)</option>
+            <option value="production">Dojah Live Production (api.dojah.io)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="lookupTier">Dojah Lookup Tier</label>
+          <select id="lookupTier" name="lookupTier">
+            <option value="advanced">Advanced — Full Details + Photo</option>
+            <option value="basic">Basic — Bio Details Only</option>
+          </select>
+        </div>
+
+        <div id="credentialsGroup" class="credentials-group">
+          <div class="form-group">
+            <label for="dojahAppId">Dojah App ID <span class="header-tag">AppId</span></label>
+            <input
+              type="text"
+              id="dojahAppId"
+              name="dojahAppId"
+              placeholder="Enter your Dojah App ID"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="dojahSecretKey">Dojah Secret Key <span class="header-tag">Authorization</span></label>
+            <div class="input-with-action">
+              <input
+                type="password"
+                id="dojahSecretKey"
+                name="dojahSecretKey"
+                placeholder="Enter your Dojah Secret Key"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button type="button" id="toggleSecretBtn" class="input-action-btn" aria-label="Toggle secret key visibility">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+            <p class="field-hint">Sent directly in the <code>Authorization</code> header (without a <code>Bearer</code> prefix).</p>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="rememberKeys" checked />
+            <span>Persist keys in this browser's <code>localStorage</code></span>
+          </label>
+
+          <div id="sandboxTip" class="mini-callout" hidden>
+            <strong>Dojah Sandbox Tip:</strong> Use test number <code>09011111111</code> to verify live sandbox responses.
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="clearKeysBtn" class="btn btn-ghost btn-sm">Reset &amp; Clear Keys</button>
+          <button type="submit" class="btn btn-teal btn-sm">Save Settings</button>
+        </div>
+
+        <p id="settingsSavedMsg" class="saved-toast" role="status" aria-live="polite" hidden></p>
+      </form>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>
